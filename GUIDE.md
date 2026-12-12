@@ -7,14 +7,14 @@
    ```bash
    git init
    git branch -M main
-   git remote add origin https://github.com/<omair-username>/heart-disease-cc-xgb.git
+   git remote add origin https://github.com/<omair-username>/clinically-constrained-heart-xai.git
    git add README.md GUIDE.md requirements.txt .gitignore data/ src/heartcc/__init__.py src/heartcc/config.py src/heartcc/notebook.py
    git commit -m "Project setup: data, config, README"
    git push -u origin main
    ```
 3. **Mostafa** clones the repo, copies in **his** files from the zip and commits from **his own account**:
    ```bash
-   git clone https://github.com/<omair-username>/heart-disease-cc-xgb.git && cd heart-disease-cc-xgb
+   git clone https://github.com/<omair-username>/clinically-constrained-heart-xai.git && cd heart-disease-cc-xgb
    # copy these files from the zip into the same places:
    #   src/heartcc/data.py  split.py  preprocessing.py  evaluation.py
    #   notebooks/01_data_audit.ipynb  02_split_preprocessing_baseline.ipynb  04_evaluation.ipynb

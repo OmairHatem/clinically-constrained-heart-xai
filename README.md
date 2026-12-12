@@ -1,115 +1,258 @@
-# Teaching the Model Medical Rules: Clinically Constrained, Explainable Heart Disease Classification
+<div align="center">
+
+# 🫀 Teaching the Model Medical Rules
+### Clinically Constrained & Explainable Heart Disease Classification
 
 **CSAI 496 – Selected Topics in AI · New Giza University · Project Phase 2**
-Omair Hatem (202302252) · Mostafa Shady (202302432)
 
-## Research gap in one sentence
-Studies on the Kaggle Heart Failure Prediction dataset let their models learn *any* pattern, including
-medically impossible ones (e.g. "zero cholesterol means heart disease"), and use SHAP only to *describe* the
-result. We build clinical rules **into** the model (**CC-XGB**, a monotonically constrained XGBoost), measure
-how often normal models break those rules, and use SHAP to **verify** that the model reasons like a doctor.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-pipelines-F7931E?logo=scikitlearn&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-monotonic%20constraints-189AB4)
+![SHAP](https://img.shields.io/badge/XAI-SHAP-8A2BE2)
+![MLflow](https://img.shields.io/badge/MLflow-tracking%20%2B%20registry-0194E2?logo=mlflow&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-4%20passed-2E8B57)
 
-| | Research question |
-|---|---|
-| **RQ1** | Do standard models (LR, RF, XGBoost) learn effects that contradict clinical knowledge, and how often? |
-| **RQ2** | Does enforcing clinical rules (CC-XGB) cost predictive performance? |
-| **RQ3** | Are CC-XGB's SHAP explanations more clinically consistent and stable, and do they pass sanity checks? |
+[**Omair Hatem**](https://github.com/OmairHatem) (202302252) · [**Mostafa Shady**](https://github.com/mostafashadyy) (202302432)
 
-## Key results (10 seeds, test sets, mean ± SD)
-| Model | Accuracy | Recall | Specificity | ROC-AUC | Test patients with ≥1 rule violation |
-|---|---|---|---|---|---|
-| LR (raw) – baseline | 0.860 ± 0.015 | 0.892 | 0.820 | 0.923 ± 0.014 | 81.0 % |
-| LR (clinical) | 0.870 ± 0.015 | 0.905 | 0.827 | 0.925 ± 0.014 | 0.0 % |
-| RF (raw) | 0.867 ± 0.019 | 0.911 | 0.812 | 0.930 ± 0.016 | 80.3 % |
-| RF (clinical) | 0.871 ± 0.021 | 0.911 | 0.821 | 0.930 ± 0.016 | 76.2 % |
-| XGB (raw) – **challenger** | 0.871 ± 0.018 | 0.903 | 0.830 | 0.932 ± 0.017 | 79.1 % |
-| XGB (clinical) | 0.874 ± 0.019 | 0.910 | 0.829 | 0.930 ± 0.017 | 79.6 % |
-| **CC-XGB (proposed) – champion** | **0.869 ± 0.016** | **0.904** | **0.826** | **0.929 ± 0.017** | **0.0 %** |
-| CC-XGB + imputation (follow-up) | 0.865 ± 0.017 | 0.899 | 0.823 | 0.929 ± 0.017 | 0.0 % |
+</div>
 
-* **RQ1:** unconstrained RF / XGBoost break at least one clinical rule for ~80 % of test patients; LR on raw data learns
-  "higher cholesterol → lower risk" for 97 % of patients.
-* **RQ2:** CC-XGB never breaks a rule and shows no significant performance loss (Wilcoxon p > 0.05 vs every RF/XGB model).
-* **RQ3:** CC-XGB's SHAP explanations are 100 % clinically consistent, more stable than XGBoost's (ρ 0.938 vs 0.920–0.931)
-  and pass the label-randomisation sanity check. SHAP also exposed a remaining shortcut (missing cholesterol routed through
-  XGBoost's default branch), fixed in the follow-up model by imputing before XGBoost.
+---
 
-## Repository structure
-```
-heart-disease-cc-xgb/
-├── data/raw/heart.csv                 Kaggle Heart Failure Prediction (fedesoriano), 918 x 12
-├── src/heartcc/                       the project package
-│   ├── config.py                      paths, seeds, features, clinical rules           (shared)
-│   ├── data.py                        loading, audit, stateless ClinicalCleaner         (Mostafa)
-│   ├── split.py                       stratified split FIRST, CV folds                  (Mostafa)
-│   ├── preprocessing.py               raw / clinical pipelines, fitted on train only    (Mostafa)
-│   ├── evaluation.py                  metrics, Wilcoxon test, ROC / confusion plots     (Mostafa)
-│   ├── models.py                      LR, RF, XGB and the proposed CC-XGB               (Omair)
-│   ├── rules.py                       rule-violation rate (clinical rule audit)         (Omair)
-│   ├── experiment.py                  7 configs x 10 seeds with MLflow tracking         (Omair)
-│   ├── registry.py                    champion / challenger selection + aliases         (Omair)
-│   ├── explain.py                     SHAP global/local, consistency, sanity, stability (Omair)
-│   └── tracking.py                    MLflow setup                                      (Omair)
-├── notebooks/                         saved WITH outputs
-│   ├── 01_data_audit.ipynb                                                              (Mostafa)
-│   ├── 02_split_preprocessing_baseline.ipynb                                            (Mostafa)
-│   ├── 03_models_mlflow_registry.ipynb                                                  (Omair)
-│   ├── 04_evaluation.ipynb                                                              (Mostafa)
-│   └── 05_explainability_shap.ipynb                                                     (Omair)
-├── scripts/run_experiments.py         full experiment + registry + run-table export     (Omair)
-├── scripts/export_mlflow_runs.py      MLflow run table -> CSV                           (Omair)
-├── tests/test_pipeline.py             leakage + constraint tests (pytest)               (both)
-└── reports/
-    ├── figures/                       all figures used in the paper
-    ├── tables/                        all result tables (CSV)
-    └── mlflow/                        exported run table + MLflow UI screenshots
-```
+## 💡 The idea in 30 seconds
 
-## How to reproduce
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m pytest -q                                    # 4 tests: no leakage, constraints hold
-python scripts/run_experiments.py                      # ~20 min: 70 MLflow runs + registry + export
-python scripts/run_followup.py                         # follow-up model (10 more runs)
-jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
-mlflow ui --backend-store-uri sqlite:///mlflow.db      # open http://127.0.0.1:5000
-```
-`python scripts/run_experiments.py --quick` runs only 2 seeds for a fast check.
+Machine-learning models for heart disease are usually judged only by **accuracy**. But a model can be accurate
+*and* medically wrong. It can learn, for example, that **higher blood pressure lowers your risk**, or that
+**a missing cholesterol test means you are sick**.
 
-### Google Colab
-Open any notebook in Colab, paste your GitHub link into `REPO_URL` in the first cell and run all cells.
-The first cell clones the repo and installs the requirements. In a fresh session, notebooks 03–05 automatically
-run the full experiment first (≈15–20 min), then continue. See **GUIDE.md** for the full step-by-step.
+We built **CC-XGB**, a *Clinically Constrained XGBoost* that is **forced to follow established medical rules**, and
+used **SHAP** to verify that it reasons like a doctor.
 
-## Pipeline (follows the brief: split first, test once)
-1. **A. Data audit** – 172 cholesterol values and 1 blood-pressure value are 0 (impossible → missing);
-   13 negative Oldpeak values (ST elevation) kept; outliers kept; classes 508 / 410 (no SMOTE).
-2. **B. Split first** – stratified 80/20, seeds 0–9; tuning only by 5-fold CV *inside* the training set.
-3. **C. Preprocess** – everything that learns (median, scaling, one-hot) lives in a sklearn `Pipeline`
-   and is fitted on training data only. *Clinical* variant: zeros → missing + `Cholesterol_missing` flag, |Oldpeak|.
-4. **D. Baseline** – logistic regression (raw and clinical).
-5. **E. Main models** – random forest and XGBoost (raw and clinical) and the proposed **CC-XGB**
-   (monotonic constraints: Age↑, RestingBP↑, Cholesterol↑, FastingBS↑, MaxHR↓, |Oldpeak|↑, ExerciseAngina↑, ST slope Flat/Down↑ vs Up).
-6. **F. Test once** – accuracy, balanced accuracy, macro-F1, recall, specificity, ROC-AUC, Brier (mean ± SD),
-   Wilcoxon tests, misclassified patients, and the **rule-violation rate**.
-7. **Register** – champion = best *validation* ROC-AUC among models with zero rule violations on the
-   training data; challenger = best of the rest. Aliases `champion` / `challenger` on
-   `heart-disease-classifier`; later steps load `models:/heart-disease-classifier@champion`.
-8. **G. XAI (SHAP)** – global + local views, clinical-consistency check, zero-cholesterol shortcut check,
-   label-randomisation sanity check, stability across seeds, limits.
+<table>
+<tr>
+<td align="center"><h2>~80%</h2>of test patients get a<br><b>rule-breaking</b> prediction<br>from normal RF / XGBoost</td>
+<td align="center"><h2>0%</h2>rule violations<br>for <b>CC-XGB</b><br>(guaranteed by design)</td>
+<td align="center"><h2>0.929</h2>ROC-AUC for CC-XGB:<br><b>no accuracy lost</b><br>(no significant difference)</td>
+</tr>
+</table>
 
-## MLflow evidence
-* `reports/mlflow/mlflow_runs_export.csv` – exported run table (all runs, params, metrics)
-* `reports/mlflow/*.png` – screenshots of the runs, a run page and the Model Registry
+---
 
-## Team contributions
-| Member | Code | Notebooks |
+## 🔍 The problem we found in the data
+
+The popular [Kaggle Heart Failure Prediction dataset](https://www.kaggle.com/datasets/fedesoriano/heart-failure-prediction)
+(918 patients) records **cholesterol = 0 for 172 patients**, which is impossible for a living person and actually means
+*not measured*. **88% of them have heart disease**, so a model can learn the shortcut *"zero cholesterol = sick"*,
+which **reverses** the real medical relationship.
+
+<p align="center"><img src="reports/figures/cholesterol_audit.png" width="85%" alt="Cholesterol zeros audit"></p>
+
+---
+
+## 🎯 Research gap & questions
+
+> **Gap:** studies on this dataset let their models learn *any* pattern, including medically impossible ones, and use
+> SHAP only to *describe* the final model. None check whether the learned effects agree with clinical knowledge, and
+> none build that knowledge into the model.
+
+| | Research question | Answer |
 |---|---|---|
-| **Mostafa Shady** | `data.py`, `split.py`, `preprocessing.py`, `evaluation.py`, leakage tests | 01, 02, 04 |
-| **Omair Hatem** | `models.py`, `rules.py`, `experiment.py`, `registry.py`, `explain.py`, `tracking.py`, scripts, constraint test | 03, 05 |
-| Both | `config.py`, README, paper | – |
+| **RQ1** | Do standard models learn effects that contradict clinical knowledge? | **Yes:** RF/XGBoost break ≥1 rule for ~80% of patients |
+| **RQ2** | Does enforcing clinical rules cost performance? | **No:** no significant difference (Wilcoxon p > 0.05) |
+| **RQ3** | Are CC-XGB's explanations clinically consistent, stable and trustworthy? | **Yes:** 100% consistent, more stable, sanity check passed |
 
-## Data source
-fedesoriano, *Heart Failure Prediction Dataset*, Kaggle (2021). Merged from the Cleveland, Hungarian,
-Switzerland, Long Beach VA and Statlog heart disease cohorts (UCI); 272 duplicates removed by the author.
+---
+
+## ⚙️ Pipeline (leakage-free, as required by the brief)
+
+```mermaid
+flowchart LR
+    A[A. Data audit<br/>zeros, duplicates] --> B[B. Split FIRST<br/>stratified 80/20<br/>10 seeds]
+    B --> C[C. Preprocess<br/>fit on TRAIN only]
+    C --> D[D. Baseline<br/>Logistic Regression]
+    C --> E[E. Main models<br/>RF · XGBoost · <b>CC-XGB</b>]
+    D --> F[F. Test ONCE<br/>mean ± SD]
+    E --> F
+    F --> R[(MLflow Registry<br/>champion / challenger)]
+    R --> G[G. XAI<br/>SHAP checks]
+    classDef key fill:#e7f4ea,stroke:#2e8b57;
+    class E,G key;
+```
+
+- **Clinical rules in CC-XGB:** Age ↑ · Resting BP ↑ · Cholesterol ↑ · Fasting blood sugar ↑ · Max heart rate ↓ · ST deviation ↑ · Exercise angina ↑ · ST slope Flat/Down ↑ vs Up
+  *(↑ = risk may only go up when the value goes up)*
+- **Rule-violation rate (RVR):** we nudge one risk factor towards higher risk for each patient and check whether the model's predicted risk goes **down**. That is a violation.
+
+---
+
+## 📊 Results (10 seeds, test sets, mean ± SD)
+
+| Model | Accuracy | Recall | ROC-AUC | Patients with ≥1 rule violation |
+|---|---|---|---|---|
+| Logistic Regression (raw), *baseline* | 0.860 ± 0.015 | 0.892 | 0.923 ± 0.014 | 🔴 81.0% |
+| Logistic Regression (clinical) | 0.870 ± 0.015 | 0.905 | 0.925 ± 0.014 | 🟢 0.0% |
+| Random Forest (raw) | 0.867 ± 0.019 | 0.911 | 0.930 ± 0.016 | 🔴 80.3% |
+| Random Forest (clinical) | 0.871 ± 0.021 | 0.911 | 0.930 ± 0.016 | 🔴 76.2% |
+| XGBoost (raw), *challenger* | 0.871 ± 0.018 | 0.903 | 0.932 ± 0.017 | 🔴 79.1% |
+| XGBoost (clinical) | 0.874 ± 0.019 | 0.910 | 0.930 ± 0.017 | 🔴 79.6% |
+| **🏆 CC-XGB (proposed), *champion*** | **0.869 ± 0.016** | **0.904** | **0.929 ± 0.017** | **🟢 0.0%** |
+
+<p align="center"><img src="reports/figures/rule_violations.png" width="88%" alt="Rule violations per model"></p>
+
+<table>
+<tr>
+<td width="55%"><img src="reports/figures/roc_seed0.png" alt="ROC curves"></td>
+<td width="45%"><img src="reports/figures/confusion_champion.png" alt="Confusion matrix of the champion"></td>
+</tr>
+<tr>
+<td align="center"><i>ROC curves (seed 0): all models are almost identical</i></td>
+<td align="center"><i>Champion (CC-XGB) confusion matrix, seed 0</i></td>
+</tr>
+</table>
+
+---
+
+## 🧠 Explainable AI (SHAP)
+
+### Does the model reason like a doctor?
+Each dot is a test patient: x-axis = clinical value, y-axis = how much it pushes the prediction.
+**Normal XGBoost (top rows) is jagged and sometimes goes the wrong way. CC-XGB (3rd row) always follows the medical direction.**
+
+<p align="center"><img src="reports/figures/shap_dependence_grid.png" width="100%" alt="SHAP dependence plots"></p>
+
+### What does each model rely on?
+<p align="center"><img src="reports/figures/shap_importance_compare.png" width="100%" alt="Global SHAP importance"></p>
+
+> 🔎 **SHAP caught a weakness in our own model:** XGBoost sends *missing* values down a branch the constraints don't
+> control, so CC-XGB still used "cholesterol is missing" as a sign of disease. In one patient it **caused a false alarm**.
+> A follow-up model (impute first) moved this signal into an explicit, labelled `Cholesterol_missing` flag at no cost.
+
+<details>
+<summary><b>👤 Local explanations: 4 individual patients (click to open)</b></summary>
+<br>
+<p align="center"><img src="reports/figures/shap_local_grid.png" width="100%" alt="Local SHAP explanations"></p>
+Correct sick patient · correct healthy patient · missed disease · false alarm (driven by missing cholesterol).
+</details>
+
+<details>
+<summary><b>✅ Sanity check & beeswarm (click to open)</b></summary>
+<br>
+<p align="center"><img src="reports/figures/shap_sanity_check.png" width="70%" alt="Label randomisation sanity check"></p>
+Trained on <b>shuffled labels</b>, SHAP importance collapses to ~25%, so explanations really reflect what the model learned.
+<p align="center"><img src="reports/figures/shap_beeswarm_ccxgb.png" width="70%" alt="SHAP beeswarm CC-XGB"></p>
+</details>
+
+---
+
+## 🧪 MLOps: MLflow tracking & Model Registry
+
+**89 tracked runs** (7 models × 10 seeds + follow-up + XAI run), each with parameters, metrics, figures and the model.
+The best model is registered as **`heart-disease-classifier@champion`** and loaded by that name in the XAI notebook.
+
+<table>
+<tr>
+<td><img src="reports/mlflow/01_mlflow_runs_table.png" alt="MLflow runs"></td>
+<td><img src="reports/mlflow/05_mlflow_model_registry_aliases.png" alt="MLflow model registry"></td>
+</tr>
+<tr>
+<td align="center"><i>Experiment runs (parent per model, 10 nested seed runs)</i></td>
+<td align="center"><i>Model Registry: <b>champion</b> = CC-XGB, <b>challenger</b> = XGBoost</i></td>
+</tr>
+</table>
+
+<details>
+<summary><b>📈 MLflow metric comparison charts (click to open)</b></summary>
+<br>
+<img src="reports/mlflow/06_mlflow_runs_charts.png" width="100%" alt="MLflow charts">
+</details>
+
+📄 Full run table: [`reports/mlflow/mlflow_runs_export.csv`](reports/mlflow/mlflow_runs_export.csv)
+
+### How MLflow is used in our code
+| What | Where |
+|---|---|
+| Experiment setup (SQLite backend, needed for the Registry) | [`src/heartcc/tracking.py`](src/heartcc/tracking.py) |
+| One **parent run per model** + one **nested run per seed**: params, metrics, figures, model | [`src/heartcc/experiment.py`](src/heartcc/experiment.py) |
+| Champion / challenger selection (validation only) + **aliases** | [`src/heartcc/registry.py`](src/heartcc/registry.py) |
+| Run everything + export the run table | [`scripts/run_experiments.py`](scripts/run_experiments.py), [`scripts/export_mlflow_runs.py`](scripts/export_mlflow_runs.py) |
+
+```python
+# experiment.py: every seed of every model is a tracked run
+with mlflow.start_run(run_name=f"{spec.name}_seed{seed}", nested=True):
+    mlflow.log_params({"model": spec.name, "variant": spec.variant, "seed": seed, **best_params})
+    mlflow.log_metrics({"test_roc_auc": auc, "test_accuracy": acc, "test_recall": recall,
+                        "cv_val_auc": cv_auc, "rvr_test_any_rule_pct": rvr})
+    mlflow.log_artifact("confusion_matrix.png", artifact_path="figures")
+    mlflow.sklearn.log_model(pipeline, name="model")
+
+# registry.py: register the best model and mark it champion (chosen WITHOUT the test set)
+mv = mlflow.register_model(f"runs:/{run_id}/model", "heart-disease-classifier")
+MlflowClient().set_registered_model_alias("heart-disease-classifier", "champion", mv.version)
+
+# later steps (XAI notebook) load the model by its alias
+champion = mlflow.sklearn.load_model("models:/heart-disease-classifier@champion")
+```
+
+---
+
+## 🚀 Run it yourself
+
+### Option 1: Google Colab (no install)
+| Notebook | What it does | Owner | |
+|---|---|---|---|
+| 01 Data audit | classes, duplicates, cholesterol zeros | Mostafa | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OmairHatem/clinically-constrained-heart-xai/blob/main/notebooks/01_data_audit.ipynb) |
+| 02 Split & baseline | leakage-safe split, train-only preprocessing, LR | Mostafa | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OmairHatem/clinically-constrained-heart-xai/blob/main/notebooks/02_split_preprocessing_baseline.ipynb) |
+| 03 Models & MLflow | CC-XGB, 70 tracked runs, registry | Omair | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OmairHatem/clinically-constrained-heart-xai/blob/main/notebooks/03_models_mlflow_registry.ipynb) |
+| 04 Evaluation | mean ± SD, Wilcoxon tests, rule audit, errors | Mostafa | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OmairHatem/clinically-constrained-heart-xai/blob/main/notebooks/04_evaluation.ipynb) |
+| 05 Explainability | SHAP global/local, shortcut, sanity, stability | Omair | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OmairHatem/clinically-constrained-heart-xai/blob/main/notebooks/05_explainability_shap.ipynb) |
+
+Click a badge, then **Runtime → Run all**. The first cell clones this repo and installs everything automatically.
+In a fresh Colab session, notebooks 03–05 first run the full experiment automatically (≈15–20 min).
+
+### Option 2: your laptop
+```bash
+git clone https://github.com/OmairHatem/clinically-constrained-heart-xai.git
+cd clinically-constrained-heart-xai
+pip install -r requirements.txt
+python -m pytest -q                        # 4 tests: no leakage, constraints hold
+python scripts/run_experiments.py          # 70 MLflow runs + registry (~20 min)
+python scripts/run_followup.py             # follow-up model
+mlflow ui --backend-store-uri sqlite:///mlflow.db   # open http://127.0.0.1:5000
+```
+
+---
+
+## 📁 Repository structure
+
+```
+├── data/raw/heart.csv                 Kaggle Heart Failure Prediction (918 × 12)
+├── src/heartcc/
+│   ├── config.py                      paths, seeds, features, clinical rules
+│   ├── data.py · split.py             audit, ClinicalCleaner, split FIRST          (Mostafa)
+│   ├── preprocessing.py · evaluation.py   train-only pipelines, metrics            (Mostafa)
+│   ├── models.py · rules.py           LR, RF, XGB, CC-XGB, rule-violation audit    (Omair)
+│   ├── experiment.py · tracking.py    10-seed experiment with MLflow               (Omair)
+│   ├── registry.py · explain.py       champion/challenger, SHAP checks             (Omair)
+│   └── notebook.py                    notebook helpers (Colab-ready)
+├── notebooks/                         01–05, saved WITH outputs
+├── scripts/                           run_experiments.py · run_followup.py · export_mlflow_runs.py
+├── tests/test_pipeline.py             leakage + constraint tests (pytest)
+├── reports/figures · tables · mlflow  every figure, result table and MLflow evidence
+└── GUIDE.md                           step-by-step guide for the team
+```
+
+---
+
+## 👥 Team
+
+| Member | Responsibilities |
+|---|---|
+| **[Mostafa Shady](https://github.com/mostafashadyy)** | Data audit, leakage-safe split, preprocessing, evaluation, leakage tests · notebooks 01, 02, 04 |
+| **[Omair Hatem](https://github.com/OmairHatem)** | CC-XGB & models, rule audit, MLflow tracking & registry, SHAP explainability · notebooks 03, 05 |
+
+## 📚 Data & key references
+- fedesoriano, *Heart Failure Prediction Dataset*, Kaggle, 2021 (merged Cleveland, Hungarian, Switzerland, Long Beach VA and Statlog cohorts).
+- S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," *NeurIPS*, 2017.
+- T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," *KDD*, 2016.
+- R. Caruana *et al.*, "Intelligible models for healthcare," *KDD*, 2015.
+
+<div align="center"><sub>CSAI 496 · Selected Topics in AI · New Giza University · 2026</sub></div>

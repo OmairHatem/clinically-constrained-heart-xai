@@ -1,0 +1,7 @@
+,CC-XGB (proposed),XGB (raw)
+test_auc_real,0.947,0.953
+test_auc_random_labels,0.648,0.517
+total_importance_real,5.293,4.443
+total_importance_random,1.356,1.225
+importance_ratio_random_over_real,0.256,0.276
+rank_corr_real_vs_random,0.287,0.045

@@ -1,0 +1,19 @@
+compared with,metric,mean diff (CC-XGB - other),p-value
+LR (raw),roc_auc,0.0055,0.035
+LR (raw),accuracy,0.0092,0.062
+LR (raw),recall,0.0118,0.086
+LR (clinical),roc_auc,0.0037,0.193
+LR (clinical),accuracy,-0.0011,1.0
+LR (clinical),recall,-0.001,0.793
+RF (raw),roc_auc,-0.0009,0.492
+RF (raw),accuracy,0.0022,0.945
+RF (raw),recall,-0.0069,0.289
+RF (clinical),roc_auc,-0.0011,0.625
+RF (clinical),accuracy,-0.0016,0.91
+RF (clinical),recall,-0.0069,0.547
+XGB (raw),roc_auc,-0.0032,0.064
+XGB (raw),accuracy,-0.0016,0.34
+XGB (raw),recall,0.001,0.938
+XGB (clinical),roc_auc,-0.0015,0.232
+XGB (clinical),accuracy,-0.0049,0.297
+XGB (clinical),recall,-0.0059,0.438

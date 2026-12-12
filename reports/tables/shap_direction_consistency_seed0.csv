@@ -1,0 +1,11 @@
+feature,XGB (raw),XGB (clinical),CC-XGB (proposed),CC-XGB + imputation (follow-up),RF (clinical),LR (clinical),LR (raw)
+Age,True,True,True,True,True,True,True
+RestingBP,True,True,True,True,True,True,True
+Cholesterol,False,True,True,True,True,True,False
+FastingBS,True,True,True,True,True,True,True
+MaxHR,True,True,True,True,True,True,True
+Oldpeak,True,True,True,True,True,True,True
+ExerciseAngina_Y,True,True,True,True,True,True,True
+ST_Slope Flat vs Up,True,True,True,True,True,True,True
+ST_Slope Down vs Up,True,True,True,True,True,True,True
+features consistent,8/9,9/9,9/9,9/9,9/9,9/9,8/9

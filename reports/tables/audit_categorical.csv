@@ -1,0 +1,17 @@
+,feature,category,n,HD_rate_%
+0,Sex,F,193,25.9
+1,Sex,M,725,63.2
+2,ChestPainType,ASY,496,79.0
+3,ChestPainType,ATA,173,13.9
+4,ChestPainType,NAP,203,35.5
+5,ChestPainType,TA,46,43.5
+6,RestingECG,LVH,188,56.4
+7,RestingECG,Normal,552,51.6
+8,RestingECG,ST,178,65.7
+9,ExerciseAngina,N,547,35.1
+10,ExerciseAngina,Y,371,85.2
+11,ST_Slope,Down,63,77.8
+12,ST_Slope,Flat,460,82.8
+13,ST_Slope,Up,395,19.7
+14,FastingBS,0,704,48.0
+15,FastingBS,1,214,79.4

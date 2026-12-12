@@ -1,0 +1,9 @@
+label,Age,RestingBP,Cholesterol,MaxHR,ST deviation,FastingBS,ExerciseAngina,ST slope Up to Flat,ST slope Up to Down,any rule pct,any rule (1pp tolerance)
+LR (raw),0.0,0.0,97.4,0.0,1.7,0.0,0.0,0.0,0.0,81.0,22.2
+LR (clinical),0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+RF (raw),30.6,25.9,36.8,27.8,20.2,3.5,3.5,0.1,0.0,80.3,32.4
+RF (clinical),29.6,23.3,29.1,22.9,20.7,2.6,2.2,0.0,0.4,76.2,26.1
+XGB (raw),26.4,14.4,32.5,27.0,36.2,0.1,0.8,0.2,0.4,79.1,42.2
+XGB (clinical),24.6,14.7,33.3,26.4,40.3,0.6,0.3,0.1,0.4,79.6,42.3
+CC-XGB (proposed),0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+CC-XGB + imputation (follow-up),0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

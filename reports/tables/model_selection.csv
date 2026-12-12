@@ -1,0 +1,8 @@
+model,label,mean_cv_val_auc,max_rvr_train,rule_compliant
+xgb_raw,XGB (raw),0.9316435889715022,86.64850136239782,False
+rf_raw,RF (raw),0.9305062065305968,87.60217983651226,False
+rf_clinical,RF (clinical),0.9302930984502801,87.73841961852861,False
+xgb_clinical,XGB (clinical),0.930289631075539,87.46594005449592,False
+cc_xgb,CC-XGB (proposed),0.9295886921469577,0.0,True
+lr_clinical,LR (clinical),0.928533974306332,0.0,True
+lr_raw,LR (raw),0.9252847844717763,82.69754768392372,False

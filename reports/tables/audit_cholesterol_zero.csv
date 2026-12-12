@@ -1,0 +1,3 @@
+group,n,HD_rate_%,mean_chol_no_HD,mean_chol_HD
+Cholesterol = 0,172,88.4,,
+Cholesterol > 0,746,47.7,238.8,251.1

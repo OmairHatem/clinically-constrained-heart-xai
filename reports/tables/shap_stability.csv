@@ -1,0 +1,9 @@
+model,rank stability (mean Spearman rho),sd,clinically consistent directions (all seeds),consistent %
+LR (raw),0.898,0.085,80/90,88.9
+LR (clinical),0.88,0.06,89/90,98.9
+RF (raw),0.98,0.011,80/90,88.9
+RF (clinical),0.979,0.013,90/90,100.0
+XGB (raw),0.92,0.048,80/90,88.9
+XGB (clinical),0.931,0.039,90/90,100.0
+CC-XGB (proposed),0.938,0.03,90/90,100.0
+CC-XGB + imputation (follow-up),0.903,0.057,90/90,100.0

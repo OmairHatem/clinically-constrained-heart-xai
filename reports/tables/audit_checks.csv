@@ -1,0 +1,7 @@
+,count
+empty cells,0
+duplicate rows (all columns),0
+duplicate rows (features only),0
+Cholesterol == 0,172
+RestingBP == 0,1
+Oldpeak < 0 (ST elevation),13

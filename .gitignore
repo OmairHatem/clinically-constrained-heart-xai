@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 venv/
 
-# MLflow local store (large; regenerate with scripts/run_experiments.py)
+# MLflow local store (large; regenerate by running notebook 03)
 # The exported run table and screenshots in reports/mlflow/ ARE committed.
 mlflow.db
 mlartifacts/

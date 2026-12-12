@@ -173,7 +173,7 @@ The best model is registered as **`heart-disease-classifier@champion`** and load
 | Experiment setup (SQLite backend, needed for the Registry) | [`src/heartcc/tracking.py`](src/heartcc/tracking.py) |
 | One **parent run per model** + one **nested run per seed**: params, metrics, figures, model | [`src/heartcc/experiment.py`](src/heartcc/experiment.py) |
 | Champion / challenger selection (validation only) + **aliases** | [`src/heartcc/registry.py`](src/heartcc/registry.py) |
-| Run everything + export the run table | [`scripts/run_experiments.py`](scripts/run_experiments.py), [`scripts/export_mlflow_runs.py`](scripts/export_mlflow_runs.py) |
+| Run everything from the notebook + export the run table | [`notebooks/03_models_mlflow_registry.ipynb`](notebooks/03_models_mlflow_registry.ipynb), `export_runs()` in [`tracking.py`](src/heartcc/tracking.py) |
 
 ```python
 # experiment.py: every seed of every model is a tracked run
@@ -214,8 +214,8 @@ git clone https://github.com/OmairHatem/clinically-constrained-heart-xai.git
 cd clinically-constrained-heart-xai
 pip install -r requirements.txt
 python -m pytest -q                        # 4 tests: no leakage, constraints hold
-python scripts/run_experiments.py          # 70 MLflow runs + registry (~20 min)
-python scripts/run_followup.py             # follow-up model
+jupyter notebook                           # run notebooks 01 -> 05 in order
+                                           # (notebook 03 runs the 70 MLflow runs + registry, ~20 min)
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # open http://127.0.0.1:5000
 ```
 
@@ -234,7 +234,6 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db   # open http://127.0.0.1:5000
 │   ├── registry.py · explain.py       champion/challenger, SHAP checks             (Omair)
 │   └── notebook.py                    notebook helpers (Colab-ready)
 ├── notebooks/                         01–05, saved WITH outputs
-├── scripts/                           run_experiments.py · run_followup.py · export_mlflow_runs.py
 ├── tests/test_pipeline.py             leakage + constraint tests (pytest)
 ├── reports/figures · tables · mlflow  every figure, result table and MLflow evidence
 └── GUIDE.md                           step-by-step guide for the team

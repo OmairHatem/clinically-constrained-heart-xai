@@ -29,11 +29,11 @@
    ```bash
    git pull
    # copy: src/heartcc/models.py rules.py experiment.py registry.py explain.py tracking.py
-   #       scripts/   notebooks/03_models_mlflow_registry.ipynb  05_explainability_shap.ipynb
+   #       notebooks/03_models_mlflow_registry.ipynb  05_explainability_shap.ipynb
    #       reports/   (figures, tables, mlflow screenshots + run export)
    git add src/heartcc/models.py src/heartcc/rules.py src/heartcc/tracking.py src/heartcc/experiment.py
    git commit -m "Models incl. CC-XGB, clinical rule audit, MLflow tracking"
-   git add src/heartcc/registry.py src/heartcc/explain.py scripts/
+   git add src/heartcc/registry.py src/heartcc/explain.py
    git commit -m "Model registry (champion/challenger) and SHAP explainability"
    git add notebooks/03_models_mlflow_registry.ipynb notebooks/05_explainability_shap.ipynb reports/
    git commit -m "Notebooks 03, 05 with outputs; figures, tables and MLflow evidence"
@@ -53,9 +53,8 @@
 ```bash
 pip install -r requirements.txt
 python -m pytest -q                       # should print: 4 passed
-python scripts/run_experiments.py         # ~20 min, 70 tracked runs + registry
-python scripts/run_followup.py            # follow-up model
-jupyter notebook                          # open the notebooks in notebooks/
+jupyter notebook                          # run notebooks 01 -> 05 in order
+                                          # (notebook 03 runs the 70 tracked runs + registry, ~20 min)
 ```
 
 ## Step 3 — Show MLflow (the doctor may ask to see it live)

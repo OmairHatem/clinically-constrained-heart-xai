@@ -32,3 +32,15 @@ def metric_key(prefix: str, name: str) -> str:
     """MLflow-safe metric name, e.g. ('rvr_test', 'ST slope Up->Flat') -> rvr_test_ST_slope_Up_to_Flat."""
     name = name.replace("->", "_to_").replace("%", "pct")
     return f"{prefix}_" + re.sub(r"[^0-9A-Za-z_]+", "_", name).strip("_")
+
+
+def export_runs():
+    """Export the MLflow run table (all runs, params, metrics) to reports/mlflow/ for submission."""
+    setup_mlflow()
+    runs = mlflow.search_runs(experiment_names=[C.EXPERIMENT_NAME], max_results=5000)
+    keep = [c for c in runs.columns if c.startswith(("run_id", "tags.mlflow.runName", "tags.level",
+                                                     "tags.model", "tags.seed", "params.", "metrics.",
+                                                     "start_time", "status"))]
+    out = C.MLFLOW_DIR / "mlflow_runs_export.csv"
+    runs[keep].sort_values("tags.mlflow.runName").to_csv(out, index=False)
+    return out

@@ -53,5 +53,7 @@ def ensure_results() -> pd.DataFrame:
     follow = run_all(specs=POSTHOC_SPECS, verbose=False, out_name="results_followup.csv")
     results = pd.concat([results, follow], ignore_index=True)
     results.to_csv(results_path, index=False)
+    from .tracking import export_runs
+    export_runs()                                    # MLflow run table -> reports/mlflow/
     print("Done: experiment tracked in MLflow and champion/challenger registered.")
     return results

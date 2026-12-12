@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# MLflow local store (large; regenerate with scripts/run_experiments.py)
+# The exported run table and screenshots in reports/mlflow/ ARE committed.
+mlflow.db
+mlartifacts/
+mlruns/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

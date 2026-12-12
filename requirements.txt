@@ -1,0 +1,12 @@
+# Tested with Python 3.13: scikit-learn 1.9.1, xgboost 3.4.1, shap 0.54.1, mlflow 3.18.1,
+# pandas 3.0.5, numpy 2.5.3. Minimum versions below also work on Google Colab (Python 3.11+).
+pandas>=2.2
+numpy>=1.26
+scipy>=1.12
+scikit-learn>=1.6
+xgboost>=2.1
+shap>=0.46
+mlflow>=3.1
+matplotlib>=3.8
+cloudpickle>=3.0
+pytest
